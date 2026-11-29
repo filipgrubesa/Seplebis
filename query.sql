@@ -14,12 +14,15 @@ CREATE TABLE posts (
     post_id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     user_id UUID NOT NULL REFERENCES users(user_id),
     post TEXT NOT NULL,
-    needed INTEGER,
-    joined INTEGER DEFAULT 0
+    needed INTEGER CHECK (needed IS NULL OR needed >= 1),
+    joined INTEGER NOT NULL DEFAULT 0 CHECK (joined >= 0)
 );
 
 CREATE TABLE post_joins (
     join_id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     user_id UUID NOT NULL REFERENCES users(user_id),
-    post_id UUID NOT NULL REFERENCES posts(post_id)
+    post_id UUID NOT NULL REFERENCES posts(post_id),
+    CONSTRAINT uq_post_joins_user_post UNIQUE (user_id, post_id)
 );
+
+CREATE INDEX idx_posts_user_id ON posts (user_id);

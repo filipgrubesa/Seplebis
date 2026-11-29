@@ -1,24 +1,33 @@
 
-// GUMB
+// Action button (hold to leave, tap for next)
 function buttonAction() {
-
-    let pressStartTime = 0;
+    let pressStartTime = null;
     const button = document.getElementById("action");
 
-    button.addEventListener("mousedown", () => {
+    const cancelPress = () => {
+        pressStartTime = null;
+        button.classList.remove("glow");
+    };
+
+    button.addEventListener("pointerdown", (event) => {
+        event.preventDefault();
         pressStartTime = Date.now();
         button.classList.add("glow");
     });
 
-    button.addEventListener("mouseup", () => {
-        button.classList.remove("glow");
+    button.addEventListener("pointerup", () => {
+        if (pressStartTime === null) return;
         const pressDuration = Date.now() - pressStartTime;
+        cancelPress();
         if (pressDuration >= 2000) {
-            joinPost();
+            leavePost();
         } else {
             nextPost();
         }
     });
+
+    button.addEventListener("pointercancel", cancelPress);
+    button.addEventListener("pointerleave", cancelPress);
 }
 
 //POST
@@ -76,7 +85,7 @@ function nextPost() {
     showPost();
 }
 
-async function joinPost() {
+async function leavePost() {
     if (posts.length === 0) {
             document.getElementById("post").textContent = "Can't leave this.";
             document.getElementById("info").textContent = "";
@@ -89,6 +98,11 @@ async function joinPost() {
             method: "POST",
             credentials: "include"
         });
+        if (response.status === 401) {
+            window.location.href = "/static/index.html";
+            return;
+        }
+        if (!response.ok) return;
         const data = await response.json();
         if (data.success) {
             posts[currentIndex].joined = data.joined;
@@ -97,9 +111,6 @@ async function joinPost() {
         }
     }
 }
-
-
-//SVE AI GENERIRANO, POTREBNA PROVJERA
 
 function fitPostText() {
     const post = document.getElementById('post');
